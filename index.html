@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ことばノート</title>
+  <meta name="theme-color" content="#3b6cf6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ことばノート">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>ことばノート</h1>
+    <label class="lang-select">
+      学ぶ言語
+      <select id="lang">
+        <option value="zh">中国語</option>
+        <option value="ko">韓国語</option>
+        <option value="es">スペイン語</option>
+      </select>
+    </label>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="ask" role="tab">質問する</button>
+      <button class="tab" data-tab="list" role="tab">リスト <span id="list-badge" class="badge"></span></button>
+      <button class="tab" data-tab="settings" role="tab">設定</button>
+    </nav>
+  </header>
+
+  <div id="reminder-banner" class="banner" hidden>
+    <span>📚 今日の復習の時間です！</span>
+    <button id="banner-review" class="primary small">復習する</button>
+    <button id="banner-close" class="link-btn">閉じる</button>
+  </div>
+
+  <main>
+    <!-- 質問 -->
+    <section id="ask" class="panel active">
+      <form id="ask-form">
+        <label for="ask-input" id="ask-label">日本語で入力すると、中国語で何と言うかを自動で翻訳します</label>
+        <textarea id="ask-input" rows="3" maxlength="500" placeholder="例：駅はどこですか？" required></textarea>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="auto-add" checked> 自動でリストに追加</label>
+          <button type="submit" class="primary" id="ask-btn">翻訳する</button>
+        </div>
+      </form>
+      <p id="ask-error" class="error" hidden></p>
+      <div id="result" class="card" hidden></div>
+      <p id="no-key" class="hint" hidden>Claude を使うには「設定」タブで Anthropic API キーを登録してください（無料の自動翻訳ならキー不要です）。</p>
+    </section>
+
+    <!-- リスト -->
+    <section id="list" class="panel">
+      <div class="toolbar">
+        <button id="play-all" class="primary small">▶ 全部再生</button>
+        <button id="stop-all" class="small">■ 停止</button>
+        <label class="rate">速さ <input id="rate" type="range" min="0.5" max="1.3" step="0.1" value="0.9"> <span id="rate-val">0.9</span></label>
+      </div>
+      <ul id="items" class="list"></ul>
+      <p id="list-empty" class="empty">まだリストがありません。「質問する」から追加しましょう。</p>
+    </section>
+
+    <!-- 設定 -->
+    <section id="settings" class="panel">
+      <div class="card">
+        <h2>翻訳方法</h2>
+        <label class="check"><input type="radio" name="engine" value="free"> 無料の自動翻訳（登録・キー不要）</label>
+        <p class="hint">Chrome などの内蔵翻訳（端末内で処理）を優先し、使えないブラウザでは無料翻訳サービス MyMemory に入力文を送って翻訳します。MyMemory は1日あたりの文字数に上限があります。ピンイン・ハングルのローマ字は自動で付きます。</p>
+        <label class="check"><input type="radio" name="engine" value="claude"> Claude（AI・Anthropic API キーが必要／有料）</label>
+        <p class="hint">自然な言い回し・解説・別の言い方まで教えてくれます。</p>
+      </div>
+
+      <div class="card" id="claude-settings" hidden>
+        <h2>Anthropic API キー</h2>
+        <p class="hint">キーはこのブラウザ内（localStorage）にだけ保存され、Anthropic API への通信にのみ使われます。</p>
+        <div class="row">
+          <input id="api-key" type="password" placeholder="sk-ant-..." autocomplete="off">
+          <button id="save-key" class="primary small">保存</button>
+        </div>
+        <p id="key-status" class="hint"></p>
+      </div>
+
+      <div class="card">
+        <h2>復習リマインド</h2>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="remind-on"> 毎日リマインドする</label>
+          <input id="remind-time" type="time" value="20:00">
+        </div>
+        <div class="row">
+          <button id="test-notify" class="small">通知をテスト</button>
+          <button id="download-ics" class="small">カレンダーに登録（.ics）</button>
+        </div>
+        <p id="notify-status" class="hint"></p>
+        <p class="hint">ブラウザ通知はこのページを開いている間（タブがバックグラウンドでも可）に届きます。ページを閉じていても通知を受けたい場合は「カレンダーに登録」で毎日の予定を追加してください。</p>
+      </div>
+
+      <div class="card">
+        <h2>単語リストのバックアップ</h2>
+        <p class="hint">リストはこのブラウザの中だけに保存されています。機種変更やブラウザを変えるときは、書き出したファイルを新しい端末で読み込んでください。</p>
+        <div class="row">
+          <button id="export-btn" class="small">⬇ 書き出す（全言語）</button>
+          <button id="import-btn" class="small">⬆ 読み込む</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="backup-status" class="hint"></p>
+      </div>
+
+      <div class="card" id="install-card">
+        <h2>ホーム画面に追加</h2>
+        <button id="install-btn" class="primary small" hidden>📲 アプリとしてインストール</button>
+        <p id="install-hint" class="hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#3b6cf6"/>
+  <path d="M120 150h272a32 32 0 0 1 32 32v136a32 32 0 0 1-32 32H232l-72 56v-56h-40a32 32 0 0 1-32-32V182a32 32 0 0 1 32-32z" fill="#fff"/>
+  <text x="256" y="292" font-family="Hiragino Sans, sans-serif" font-size="120" font-weight="700" fill="#3b6cf6" text-anchor="middle">あA</text>
+</svg>
